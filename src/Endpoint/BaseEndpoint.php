@@ -7,6 +7,7 @@ namespace Baraja\StructuredApi;
 
 use Baraja\CAS\User;
 use Baraja\CAS\UserIdentity;
+use Baraja\Serializer\Serializer;
 use Baraja\StructuredApi\Bridge\LinkGeneratorBridge;
 use Baraja\StructuredApi\Entity\Convention;
 use Baraja\StructuredApi\Response\Status\ErrorResponse;
@@ -72,6 +73,10 @@ abstract class BaseEndpoint implements Endpoint
 	 */
 	final public function sendJson(array|Response|StatusResponse $haystack, int $httpCode = 200): void
 	{
+		if ($haystack instanceof StatusResponse && $this->messages !== []) {
+			$haystack = (new Serializer($this->convention))->serialize($haystack);
+		}
+
 		if (is_array($haystack) && $this->messages !== []) {
 			if (isset($haystack['flashMessages']) === true) {
 				throw new \RuntimeException('Flash message was already defined in your data. Did you want to use the flashMessage() function?');
